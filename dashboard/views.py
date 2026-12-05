@@ -6,9 +6,10 @@ from typing import Any
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse, HttpResponseBadRequest
 from django.utils.decorators import method_decorator
 from django.utils.functional import cached_property
+from django.views import View
 from django.views.decorators.cache import never_cache
 from django.views.decorators.vary import vary_on_headers
 from django.views.generic import TemplateView
@@ -20,6 +21,7 @@ from users.models import CustomUser, MeetupRole
 from users.permissions import can_export, can_manage_submissions, get_user_role, is_super_admin
 
 from .bulk_actions import bulk_change_status
+from .export import generate_csv, generate_json
 from .filters import SORT_CHOICES, filter_submissions, parse_filter_date
 
 
@@ -126,3 +128,17 @@ class BulkActionView(MeetupDashboardView):
             )
         code = 400 if error and request.headers.get("HX-Request") != "true" else 200
         return self.render_to_response(self.get_context_data(**extra), status=code)
+
+
+@method_decorator(never_cache, name="dispatch")
+class ExportView(MeetupRoleRequiredMixin, View):
+    required_role = MeetupRole.Role.WRITE
+
+    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        format_name = request.GET.get("format", "csv")
+        if format_name not in ("csv", "json"):
+            return HttpResponseBadRequest("Choose CSV or JSON.")
+        meetup = self.get_meetup()
+        queryset = filter_submissions(meetup, request.GET)
+        generator = generate_csv if format_name == "csv" else generate_json
+        return generator(meetup, queryset)
