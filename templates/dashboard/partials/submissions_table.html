@@ -25,7 +25,7 @@
               <td class="px-3 py-3"><input type="checkbox" name="target_ids" value="{{ target.pk }}" aria-label="Select {{ target.submission.title }}" disabled></td>
             {% endif %}
             <td class="px-3 py-3 font-semibold">
-              {{ target.submission.title }}
+              <a class="underline underline-offset-4" href="{% url 'dashboard:submission-detail' meetup.slug target.pk %}">{{ target.submission.title }}</a>
               {% if target.event %}<span class="block text-xs font-normal text-stone-700">{{ target.event.name }}</span>{% endif %}
             </td>
             <td class="px-3 py-3">{{ target.submission.speaker_name }}</td>
