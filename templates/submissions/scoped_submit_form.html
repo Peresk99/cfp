@@ -1,0 +1,11 @@
+<form class="mt-8" method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <input type="hidden" name="meetup_ids" value="{{ meetup.pk }}">
+  {% if event %}<input type="hidden" name="event_id" value="{{ event.pk }}">{% endif %}
+  <fieldset class="grid gap-4">
+    <legend class="text-xl font-semibold">Your proposal</legend>
+    {% include "submissions/partials/fields.html" with form=global_form only %}
+  </fieldset>
+  {% include "submissions/partials/dynamic_fields.html" %}
+  {% include "submissions/partials/form_actions.html" %}
+</form>

@@ -1,0 +1,12 @@
+{% if optional_form.fields %}
+  <fieldset class="mt-8 grid gap-4">
+    <legend class="text-xl font-semibold">Optional details</legend>
+    {% include "submissions/partials/fields.html" with form=optional_form preserve=True only %}
+  </fieldset>
+{% endif %}
+{% for meetup_name, question_form in question_forms %}
+  <fieldset class="mt-8 grid gap-4">
+    <legend class="text-xl font-semibold">Questions for {{ meetup_name }}</legend>
+    {% include "submissions/partials/fields.html" with form=question_form preserve=True only %}
+  </fieldset>
+{% endfor %}

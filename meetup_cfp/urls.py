@@ -5,14 +5,15 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path
-from django.views.generic import TemplateView
 
 from core.views import landing
 from meetups.views import event_detail, meetup_detail
+from submissions.views import dynamic_fields_view, multi_submit
 
 urlpatterns = [
     path("", landing, name="landing"),
-    path("submit/", TemplateView.as_view(template_name="core/submissions_pending.html"), name="submit"),
+    path("submit/", multi_submit, name="submit"),
+    path("submit/dynamic-fields/", dynamic_fields_view, name="dynamic-fields"),
     path("meetups/<slug:slug>/", meetup_detail, name="meetup-detail"),
     path("meetups/<slug:meetup_slug>/events/<slug:event_slug>/", event_detail, name="event-detail"),
     path("admin/", admin.site.urls),

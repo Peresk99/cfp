@@ -12,10 +12,10 @@
   {% endwith %}
   <h1 class="mb-4 text-4xl font-semibold tracking-tight">{{ meetup.name }}</h1>
   {% block cfp_details %}
-    {% with is_open=meetup.cfp_is_open %}
+    {% with is_open=is_open %}
       {% include "meetups/_cfp_status.html" %}
       {% if meetup.description %}<p class="mt-5 whitespace-pre-line leading-relaxed text-stone-700">{{ meetup.description }}</p>{% endif %}
-      {% if is_open %}<p class="mt-6 text-stone-700">The proposal form will be available here.</p>{% endif %}
+      {% if is_open %}{% include "submissions/scoped_submit_form.html" %}{% endif %}
     {% endwith %}
   {% endblock %}
 </article>

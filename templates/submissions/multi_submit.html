@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Submit to Multiple Meetups · PyTexas CFP{% endblock %}
+{% block content %}
+<h1 class="text-4xl font-semibold tracking-tight">Submit to Multiple Meetups</h1>
+{% if meetups %}
+<form class="mt-8 max-w-3xl" method="post" enctype="multipart/form-data" x-data>
+  {% csrf_token %}
+  <fieldset
+    id="meetup-selection"
+    class="rounded-xl border border-stone-200 bg-white p-5"
+    hx-post="{% url 'dynamic-fields' %}"
+    hx-trigger="change"
+    hx-target="#dynamic-fields"
+    hx-include="[name='meetup_ids']"
+    hx-params="meetup_ids"
+    hx-headers='{"X-CSRFToken":"{{ csrf_token }}"}'
+    hx-sync="this:replace"
+  >
+    <legend class="px-2 text-xl font-semibold">Choose meetups</legend>
+    <button type="button" class="mb-3 underline underline-offset-4"
+      @click="const group = $el.closest('fieldset'); group.querySelectorAll('input[type=checkbox]').forEach(input => input.checked = true); htmx.trigger(group, 'change')">
+      Select all
+    </button>
+    {% for meetup in meetups %}
+      <label class="flex items-center gap-3 py-2">
+        <input type="checkbox" name="meetup_ids" value="{{ meetup.pk }}">
+        <span>{{ meetup.name }}</span>
+      </label>
+    {% endfor %}
+  </fieldset>
+  <fieldset class="mt-8 grid gap-4">
+    <legend class="text-xl font-semibold">Your proposal</legend>
+    {% include "submissions/partials/fields.html" with form=global_form only %}
+  </fieldset>
+  <div id="dynamic-fields" aria-live="polite"></div>
+  {% include "submissions/partials/form_actions.html" %}
+</form>
+{% else %}
+<p class="mt-4 text-stone-700">No meetups are accepting proposals right now.</p>
+{% endif %}
+{% endblock %}
