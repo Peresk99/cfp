@@ -8,7 +8,7 @@ from django.urls import path
 
 from core.views import landing
 from meetups.views import event_detail, meetup_detail
-from submissions.views import dynamic_fields_view, multi_submit
+from submissions.views import confirmation, dynamic_fields_view, multi_submit
 
 urlpatterns = [
     path("", landing, name="landing"),
@@ -16,6 +16,9 @@ urlpatterns = [
     path("submit/dynamic-fields/", dynamic_fields_view, name="dynamic-fields"),
     path("meetups/<slug:slug>/", meetup_detail, name="meetup-detail"),
     path("meetups/<slug:meetup_slug>/events/<slug:event_slug>/", event_detail, name="event-detail"),
+    path("submit/confirmation/<uuid:token>/", confirmation, name="submission-confirmation"),
+    path("meetups/<slug:slug>/submit/", meetup_detail, name="meetup-submit"),
+    path("meetups/<slug:meetup_slug>/events/<slug:event_slug>/submit/", event_detail, name="event-submit"),
     path("admin/", admin.site.urls),
 ]
 

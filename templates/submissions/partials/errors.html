@@ -1,0 +1,7 @@
+{% if submission_errors %}
+  <ul role="alert" class="mt-4 rounded-lg border border-red-300 bg-red-50 p-4 text-red-900">
+    {% for error in submission_errors %}<li>{{ error }}</li>{% endfor %}
+  </ul>
+{% elif global_form.errors or optional_form.errors %}
+  <p role="alert" class="mt-4 rounded-lg border border-red-300 bg-red-50 p-4 text-red-900">Correct the highlighted fields and submit again.</p>
+{% endif %}

@@ -1,4 +1,6 @@
-<form class="mt-8" method="post" enctype="multipart/form-data">
+{% include "submissions/partials/errors.html" %}
+<form class="mt-8" method="post" enctype="multipart/form-data"
+  action="{% if event %}{% url 'event-submit' meetup.slug event.slug %}{% else %}{% url 'meetup-submit' meetup.slug %}{% endif %}">
   {% csrf_token %}
   <input type="hidden" name="meetup_ids" value="{{ meetup.pk }}">
   {% if event %}<input type="hidden" name="event_id" value="{{ event.pk }}">{% endif %}

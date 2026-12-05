@@ -2,6 +2,7 @@
 {% block title %}Submit to Multiple Meetups · PyTexas CFP{% endblock %}
 {% block content %}
 <h1 class="text-4xl font-semibold tracking-tight">Submit to Multiple Meetups</h1>
+{% include "submissions/partials/errors.html" %}
 {% if meetups %}
 <form class="mt-8 max-w-3xl" method="post" enctype="multipart/form-data" x-data>
   {% csrf_token %}
@@ -23,7 +24,7 @@
     </button>
     {% for meetup in meetups %}
       <label class="flex items-center gap-3 py-2">
-        <input type="checkbox" name="meetup_ids" value="{{ meetup.pk }}">
+        <input type="checkbox" name="meetup_ids" value="{{ meetup.pk }}"{% if meetup.pk in selected_ids %} checked{% endif %}>
         <span>{{ meetup.name }}</span>
       </label>
     {% endfor %}
@@ -32,7 +33,7 @@
     <legend class="text-xl font-semibold">Your proposal</legend>
     {% include "submissions/partials/fields.html" with form=global_form only %}
   </fieldset>
-  <div id="dynamic-fields" aria-live="polite"></div>
+  <div id="dynamic-fields" aria-live="polite">{% include "submissions/partials/dynamic_fields.html" %}</div>
   {% include "submissions/partials/form_actions.html" %}
 </form>
 {% else %}

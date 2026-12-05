@@ -1,2 +1,5 @@
-<p class="mt-8 text-sm text-stone-700">This is a preview. Proposal submissions are not available yet.</p>
-<button type="submit" disabled class="mt-3 rounded-lg bg-stone-200 px-5 py-3 font-semibold text-stone-700">Submit proposal</button>
+{% if captcha_site_key %}
+  <script defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
+  <div class="cf-turnstile mt-8" data-sitekey="{{ captcha_site_key }}"></div>
+{% endif %}
+<button type="submit" class="mt-6 rounded-lg bg-stone-950 px-5 py-3 font-semibold text-white hover:bg-stone-700">Submit proposal</button>
