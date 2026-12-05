@@ -1,10 +1,46 @@
-<section id="submissions-results" class="mt-6" aria-label="Submission results" aria-live="polite">
+<section id="submissions-results" class="mt-6" aria-label="Submission results" aria-live="polite"{% if can_manage_submissions %} x-data="{ selected: 0, status: '' }" @change="selected = $el.querySelectorAll('input[name=target_ids]:checked').length"{% endif %}>
   <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
     <p class="text-sm text-stone-700">{{ page_obj.paginator.count }} submission{{ page_obj.paginator.count|pluralize }}</p>
     {% if can_export %}
       <button class="rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-500" type="button" disabled>Export submissions</button>
     {% endif %}
   </div>
+  {% if bulk_error %}
+    <p role="alert" class="mb-4 rounded-lg bg-red-50 p-4 text-red-900">{{ bulk_error }}</p>
+  {% endif %}
+  {% if bulk_result %}
+    <div role="status" class="mb-4 rounded-lg border border-stone-200 bg-white p-4">
+      <p class="font-semibold">{{ bulk_result.changed|length }} changed · {{ bulk_result.skipped|length }} skipped · {{ bulk_result.errors|length }} failed</p>
+      {% if bulk_result.skipped or bulk_result.errors %}
+        <ul class="mt-2 list-disc space-y-1 pl-5 text-sm">
+          {% for message in bulk_result.skipped %}<li>{{ message }}</li>{% endfor %}
+          {% for message in bulk_result.errors %}<li>{{ message }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  {% endif %}
+  {% if can_manage_submissions and page_obj.object_list %}
+    {% url 'dashboard:meetup-bulk' meetup.slug as bulk_url %}
+    {% querystring as bulk_query %}
+    <form id="bulk-update" class="mb-4 flex flex-wrap items-end gap-3 rounded-lg border border-stone-200 bg-white p-4"
+          method="post" action="{{ bulk_url }}{{ bulk_query }}" hx-post="{{ bulk_url }}{{ bulk_query }}"
+          hx-target="#submissions-results" hx-swap="outerHTML" x-show="selected > 0">
+      {% csrf_token %}
+      <span class="pb-2 text-sm" x-text="selected + ' selected'"></span>
+      <label class="grid gap-1 text-sm font-medium">
+        Change selected statuses
+        <select class="rounded-lg border border-stone-300 p-2" name="new_status" required x-model="status">
+          <option value="">Choose a status</option>
+          {% for value, label in bulk_status_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="grid gap-1 text-sm font-medium" x-show="status === 'scheduled'">
+        Scheduled date
+        <input class="rounded-lg border border-stone-300 p-2" name="scheduled_date" type="date" :required="status === 'scheduled'">
+      </label>
+      <button class="rounded-lg bg-stone-950 px-4 py-2 font-semibold text-white" type="submit">Apply status</button>
+    </form>
+  {% endif %}
   <div class="overflow-x-auto rounded-xl border border-stone-200 bg-white">
     <table class="w-full text-left text-sm">
       <thead class="bg-stone-100">
@@ -22,7 +58,7 @@
         {% for target in page_obj %}
           <tr data-submission-row class="border-t border-stone-200">
             {% if can_manage_submissions %}
-              <td class="px-3 py-3"><input type="checkbox" name="target_ids" value="{{ target.pk }}" aria-label="Select {{ target.submission.title }}" disabled></td>
+              <td class="px-3 py-3"><input type="checkbox" name="target_ids" value="{{ target.pk }}" aria-label="Select {{ target.submission.title }}" form="bulk-update"></td>
             {% endif %}
             <td class="px-3 py-3 font-semibold">
               <a class="underline underline-offset-4" href="{% url 'dashboard:submission-detail' meetup.slug target.pk %}">{{ target.submission.title }}</a>
@@ -41,15 +77,16 @@
     </table>
   </div>
   {% if page_obj.has_other_pages %}
+    {% url 'dashboard:meetup' meetup.slug as meetup_url %}
     <nav aria-label="Submission pages" class="mt-5 flex flex-wrap items-center gap-4 text-sm">
       {% if page_obj.has_previous %}
         {% querystring page=page_obj.previous_page_number as previous_url %}
-        <a class="underline underline-offset-4" href="{{ previous_url }}" hx-get="{{ previous_url }}" hx-target="#submissions-results" hx-swap="outerHTML">Previous</a>
+        <a class="underline underline-offset-4" href="{{ meetup_url }}{{ previous_url }}" hx-get="{{ meetup_url }}{{ previous_url }}" hx-target="#submissions-results" hx-swap="outerHTML">Previous</a>
       {% endif %}
       <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
       {% if page_obj.has_next %}
         {% querystring page=page_obj.next_page_number as next_url %}
-        <a class="underline underline-offset-4" href="{{ next_url }}" hx-get="{{ next_url }}" hx-target="#submissions-results" hx-swap="outerHTML">Next</a>
+        <a class="underline underline-offset-4" href="{{ meetup_url }}{{ next_url }}" hx-get="{{ meetup_url }}{{ next_url }}" hx-target="#submissions-results" hx-swap="outerHTML">Next</a>
       {% endif %}
     </nav>
   {% endif %}

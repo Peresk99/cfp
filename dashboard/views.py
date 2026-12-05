@@ -6,6 +6,7 @@ from typing import Any
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
+from django.http import HttpRequest, HttpResponse
 from django.utils.decorators import method_decorator
 from django.utils.functional import cached_property
 from django.views.decorators.cache import never_cache
@@ -18,7 +19,8 @@ from users.mixins import MeetupRoleRequiredMixin
 from users.models import CustomUser, MeetupRole
 from users.permissions import can_export, can_manage_submissions, get_user_role, is_super_admin
 
-from .filters import SORT_CHOICES, filter_submissions
+from .bulk_actions import bulk_change_status
+from .filters import SORT_CHOICES, filter_submissions, parse_filter_date
 
 
 class DashboardHomeView(LoginRequiredMixin, TemplateView):
@@ -75,8 +77,52 @@ class MeetupDashboardView(MeetupRoleRequiredMixin, TemplateView):
             "meetup": meetup,
             "role_label": labels.get(role or "", ""),
             "status_choices": SubmissionStatus.choices,
+            "bulk_status_choices": [
+                (value, label) for value, label in SubmissionStatus.choices if value != SubmissionStatus.SUBMITTED
+            ],
             "sort_choices": SORT_CHOICES.items(),
             "page_obj": paginator.get_page(params.get("page")),
             "can_manage_submissions": can_manage_submissions(self.request.user, meetup),
             "can_export": can_export(self.request.user, meetup),
         }
+
+
+class BulkActionView(MeetupDashboardView):
+    required_role = MeetupRole.Role.WRITE
+    http_method_names = ("post", "options")
+
+    def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        user = request.user
+        if not isinstance(user, CustomUser):
+            raise PermissionDenied
+
+        raw_ids = request.POST.getlist("target_ids")
+        new_status = request.POST.get("new_status", "")
+        scheduled_date = None
+        if new_status == SubmissionStatus.SCHEDULED:
+            scheduled_date = parse_filter_date(request.POST.get("scheduled_date", ""))
+
+        error = ""
+        if not raw_ids:
+            error = "Select at least one submission."
+        elif len(raw_ids) > 25 or any(
+            not value.isascii() or not value.isdecimal() or len(value) > 19 or not 0 < int(value) <= 2**63 - 1
+            for value in raw_ids
+        ):
+            error = "Select up to 25 valid submissions."
+        elif new_status not in SubmissionStatus.values or new_status == SubmissionStatus.SUBMITTED:
+            error = "Choose a valid status."
+        elif new_status == SubmissionStatus.SCHEDULED and scheduled_date is None:
+            error = "Enter a valid scheduled date."
+
+        extra: dict[str, Any] = {"bulk_error": error}
+        if not error:
+            extra["bulk_result"] = bulk_change_status(
+                (int(value) for value in raw_ids),
+                new_status,
+                user,
+                meetup=self.get_meetup(),
+                scheduled_date=scheduled_date,
+            )
+        code = 400 if error and request.headers.get("HX-Request") != "true" else 200
+        return self.render_to_response(self.get_context_data(**extra), status=code)
