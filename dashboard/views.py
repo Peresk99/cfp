@@ -5,13 +5,20 @@ from typing import Any
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
+from django.utils.decorators import method_decorator
 from django.utils.functional import cached_property
+from django.views.decorators.cache import never_cache
+from django.views.decorators.vary import vary_on_headers
 from django.views.generic import TemplateView
 
 from meetups.models import Meetup
+from submissions.models import SubmissionStatus
 from users.mixins import MeetupRoleRequiredMixin
 from users.models import CustomUser, MeetupRole
-from users.permissions import get_user_role, is_super_admin
+from users.permissions import can_export, can_manage_submissions, get_user_role, is_super_admin
+
+from .filters import SORT_CHOICES, filter_submissions
 
 
 class DashboardHomeView(LoginRequiredMixin, TemplateView):
@@ -38,6 +45,8 @@ class DashboardHomeView(LoginRequiredMixin, TemplateView):
         return context
 
 
+@method_decorator(never_cache, name="dispatch")
+@method_decorator(vary_on_headers("HX-Request"), name="dispatch")
 class MeetupDashboardView(MeetupRoleRequiredMixin, TemplateView):
     required_role = MeetupRole.Role.READ
     template_name = "dashboard/meetup_dashboard.html"
@@ -49,9 +58,25 @@ class MeetupDashboardView(MeetupRoleRequiredMixin, TemplateView):
     def get_meetup(self) -> Meetup:
         return self.dashboard_meetup
 
+    def get_template_names(self) -> list[str]:
+        if self.request.headers.get("HX-Request") == "true":
+            return ["dashboard/partials/submissions_table.html"]
+        return super().get_template_names()
+
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
         meetup = self.get_meetup()
         role = get_user_role(self.request.user, meetup)
         labels = {**dict(MeetupRole.Role.choices), "superadmin": "Super-Admin"}
-        return {**context, "meetup": meetup, "role_label": labels.get(role or "", "")}
+        params = self.request.GET
+        paginator = Paginator(filter_submissions(meetup, params), 25)
+        return {
+            **context,
+            "meetup": meetup,
+            "role_label": labels.get(role or "", ""),
+            "status_choices": SubmissionStatus.choices,
+            "sort_choices": SORT_CHOICES.items(),
+            "page_obj": paginator.get_page(params.get("page")),
+            "can_manage_submissions": can_manage_submissions(self.request.user, meetup),
+            "can_export": can_export(self.request.user, meetup),
+        }
