@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ meetup.name }} · PyTexas CFP{% endblock %}
+{% block content %}
+<a class="inline-block underline underline-offset-4" href="{% url 'landing' %}#meetups">All meetups</a>
+<article class="mt-6 max-w-3xl rounded-xl border border-stone-200 bg-white p-6 sm:p-10" style="--cfp-primary: {{ primary_color }}; --cfp-secondary: {{ secondary_color }}">
+  <div aria-hidden="true" class="mb-7 flex gap-1">
+    <span class="h-2 w-16 rounded-full border border-stone-200 bg-[var(--cfp-primary)]"></span>
+    <span class="h-2 w-8 rounded-full border border-stone-200 bg-[var(--cfp-secondary)]"></span>
+  </div>
+  {% with logo=meetup.effective_logo %}
+    {% if logo %}<img class="mb-5 h-16 w-auto max-w-full object-contain" src="{{ logo.url }}" alt="">{% endif %}
+  {% endwith %}
+  <h1 class="mb-4 text-4xl font-semibold tracking-tight">{{ meetup.name }}</h1>
+  {% block cfp_details %}
+    {% with is_open=meetup.cfp_is_open %}
+      {% include "meetups/_cfp_status.html" %}
+      {% if meetup.description %}<p class="mt-5 whitespace-pre-line leading-relaxed text-stone-700">{{ meetup.description }}</p>{% endif %}
+      {% if is_open %}<p class="mt-6 text-stone-700">The proposal form will be available here.</p>{% endif %}
+    {% endwith %}
+  {% endblock %}
+</article>
+{% endblock %}

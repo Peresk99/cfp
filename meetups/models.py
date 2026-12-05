@@ -4,6 +4,7 @@
 from django.db import models
 from django.db.models.fields.files import ImageFieldFile
 from django.utils import timezone
+from django.utils.functional import cached_property
 
 from core.models import Organization, StandardOptionalField, hex_color
 
@@ -39,17 +40,21 @@ class Meetup(models.Model):
             return False
         return self.cfp_open_date <= timezone.now() < self.cfp_close_date
 
+    @cached_property
+    def _organization_branding(self) -> Organization:
+        return Organization.objects.first() or Organization()
+
     @property
     def effective_logo(self) -> ImageFieldFile:
-        return self.logo or Organization.get_instance().logo
+        return self.logo or self._organization_branding.logo
 
     @property
     def effective_primary_color(self) -> str:
-        return self.primary_color or Organization.get_instance().primary_color
+        return self.primary_color or self._organization_branding.primary_color
 
     @property
     def effective_secondary_color(self) -> str:
-        return self.secondary_color or Organization.get_instance().secondary_color
+        return self.secondary_color or self._organization_branding.secondary_color
 
     def __str__(self) -> str:
         return self.name

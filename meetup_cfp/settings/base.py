@@ -83,3 +83,5 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 TAILWIND_CLI_VERSION = "4.0.0"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+TAILWIND_CLI_SRC_CSS = BASE_DIR / "assets" / "tailwind.css"

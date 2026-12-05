@@ -1,0 +1,16 @@
+{% extends "meetups/detail.html" %}
+{% block title %}{{ event.name }} · {{ meetup.name }} · PyTexas CFP{% endblock %}
+{% block cfp_details %}
+<a class="underline underline-offset-4" href="{% url 'meetup-detail' meetup.slug %}">View meetup CFP</a>
+<h2 class="mb-4 mt-5 text-3xl font-semibold tracking-tight">{{ event.name }}</h2>
+{% with is_open=event.cfp_is_open %}
+  {% include "meetups/_cfp_status.html" %}
+  {% if event.description %}<p class="mt-5 whitespace-pre-line leading-relaxed text-stone-700">{{ event.description }}</p>{% endif %}
+  <dl class="mt-6 space-y-3 text-stone-700">
+    <div><dt class="font-semibold">Event date</dt><dd><time datetime="{{ event.date|date:'Y-m-d' }}">{{ event.date|date:"F j, Y" }}</time></dd></div>
+    <div><dt class="font-semibold">CFP opens</dt><dd><time datetime="{{ event.cfp_open_date|date:'c' }}">{{ event.cfp_open_date|date:"F j, Y, g:i a T" }}</time></dd></div>
+    <div><dt class="font-semibold">CFP closes</dt><dd><time datetime="{{ event.cfp_close_date|date:'c' }}">{{ event.cfp_close_date|date:"F j, Y, g:i a T" }}</time></dd></div>
+  </dl>
+  {% if is_open %}<p class="mt-6 text-stone-700">The proposal form will be available here.</p>{% endif %}
+{% endwith %}
+{% endblock %}

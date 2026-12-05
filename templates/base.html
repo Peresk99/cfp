@@ -1,11 +1,26 @@
+{% load tailwind_cli %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}PyTexas Call for Proposals{% endblock %}</title>
+  {% tailwind_css %}
+  <script defer src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.10/dist/htmx.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.15.0/dist/cdn.min.js"></script>
 </head>
-<body>
-  <main>{% block content %}{% endblock %}</main>
+<body class="min-h-screen bg-stone-50 text-stone-950 antialiased">
+  <a href="#main" class="sr-only focus:not-sr-only">Skip to content</a>
+  <header class="border-b border-stone-200 bg-white">
+    <nav aria-label="Main navigation" class="mx-auto max-w-6xl px-6 py-5">
+      <a class="font-semibold tracking-tight" href="{% url 'landing' %}">PyTexas CFP</a>
+    </nav>
+  </header>
+  <main id="main" class="mx-auto min-h-[70vh] max-w-6xl px-6 py-12 sm:py-16">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="border-t border-stone-200">
+    <div class="mx-auto max-w-6xl px-6 py-6 text-sm text-stone-600">PyTexas Call for Proposals</div>
+  </footer>
 </body>
 </html>

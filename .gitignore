@@ -209,3 +209,6 @@ __marimo__/
 # Django runtime output
 /staticfiles/
 /media/
+
+# Downloaded Tailwind CLI binaries
+/.django_tailwind_cli/
