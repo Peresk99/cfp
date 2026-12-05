@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Withdrawal confirmed · PyTexas CFP{% endblock %}
+{% block scripts %}{% endblock %}
+{% block content %}
+<h1 class="text-4xl font-semibold tracking-tight">Withdrawal confirmed</h1>
+<p class="mt-4 text-stone-700"><strong>{{ proposal.title }}</strong> was withdrawn from:</p>
+<ul class="mt-4 list-disc space-y-2 pl-6">
+  {% for target in targets %}
+    <li>{{ target.meetup.name }}{% if target.event %} · {{ target.event.name }}{% endif %}</li>
+  {% endfor %}
+</ul>
+{% if all_withdrawn %}<p class="mt-4 text-stone-700">All destinations have been withdrawn.</p>{% endif %}
+<a class="mt-6 inline-block underline underline-offset-4" href="{% url 'withdrawal' proposal.withdrawal_token %}">View proposal status</a>
+{% endblock %}

@@ -4,6 +4,7 @@
 {% block content %}
 <h1 class="text-4xl font-semibold tracking-tight">Proposal received</h1>
 <p class="mt-4 text-stone-700">We received your proposal, <strong>{{ proposal.title }}</strong>.</p>
-<p class="mt-6 text-stone-700">Save this private withdrawal URL. The withdrawal page will be available in the next milestone.</p>
-<code class="mt-3 block break-all rounded-lg bg-stone-100 p-3">/withdraw/{{ proposal.withdrawal_token }}/</code>
+<p class="mt-6 text-stone-700">Save this private link if you need to withdraw your proposal later.</p>
+{% url 'withdrawal' proposal.withdrawal_token as withdrawal_url %}
+<a class="mt-3 inline-block break-all underline underline-offset-4" href="{{ withdrawal_url }}">{{ withdrawal_url }}</a>
 {% endblock %}
