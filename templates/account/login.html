@@ -1,0 +1,22 @@
+{% extends "account/cfp_base.html" %}
+{% load socialaccount %}
+{% block title %}Organizer Sign In · PyTexas CFP{% endblock %}
+{% block account_panel %}
+<h1 class="text-3xl font-semibold tracking-tight">Organizer sign in</h1>
+<form class="mt-6 grid gap-4" method="post" action="{% url 'account_login' %}">
+  {% csrf_token %}
+  {% include "account/cfp_fields.html" %}
+  <button class="rounded-lg bg-stone-950 px-5 py-3 font-semibold text-white" type="submit">Sign in</button>
+</form>
+<div class="mt-5 flex flex-wrap gap-4 text-sm">
+  <a class="underline underline-offset-4" href="{% url 'account_reset_password' %}">Reset password</a>
+  <a class="underline underline-offset-4" href="{{ signup_url }}">Create an account</a>
+</div>
+{% get_providers as providers %}
+{% for provider in providers %}
+  <form class="mt-4" method="post" action="{% provider_login_url provider.id %}">
+    {% csrf_token %}
+    <button class="rounded-lg border border-stone-300 px-4 py-2 font-medium" type="submit">Continue with {{ provider.name }}</button>
+  </form>
+{% endfor %}
+{% endblock %}

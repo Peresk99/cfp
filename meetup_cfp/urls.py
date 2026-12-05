@@ -4,7 +4,7 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 
 from core.views import landing
 from meetups.views import event_detail, meetup_detail
@@ -22,6 +22,8 @@ urlpatterns = [
     path("meetups/<slug:meetup_slug>/events/<slug:event_slug>/submit/", event_detail, name="event-submit"),
     path("withdraw/<uuid:token>/", withdrawal, name="withdrawal"),
     path("withdraw/<uuid:token>/confirmation/", withdrawal_confirmation, name="withdrawal-confirmation"),
+    path("accounts/", include("allauth.urls")),
+    path("dashboard/", include("dashboard.urls")),
     path("admin/", admin.site.urls),
 ]
 

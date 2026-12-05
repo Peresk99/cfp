@@ -14,7 +14,11 @@ from .withdrawal import get_withdrawal_context, withdraw_from_meetups, withdrawa
 
 
 def target_ids(values: list[str]) -> set[int]:
-    return {int(value) for value in values if value.isascii() and value.isdecimal() and len(value) <= 19 and int(value) <= 2**63 - 1}
+    return {
+        int(value)
+        for value in values
+        if value.isascii() and value.isdecimal() and len(value) <= 19 and int(value) <= 2**63 - 1
+    }
 
 
 def private(response: HttpResponse) -> HttpResponse:

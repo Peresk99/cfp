@@ -1,0 +1,11 @@
+{% extends "account/cfp_base.html" %}
+{% block title %}Create an Account · PyTexas CFP{% endblock %}
+{% block account_panel %}
+<h1 class="text-3xl font-semibold tracking-tight">Create an account</h1>
+<form class="mt-6 grid gap-4" method="post" action="{% url 'account_signup' %}">
+  {% csrf_token %}
+  {% include "account/cfp_fields.html" %}
+  <button class="rounded-lg bg-stone-950 px-5 py-3 font-semibold text-white" type="submit">Create account</button>
+</form>
+<a class="mt-5 inline-block text-sm underline underline-offset-4" href="{{ login_url }}">Back to sign in</a>
+{% endblock %}

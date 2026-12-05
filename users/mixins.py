@@ -16,7 +16,6 @@ from .permissions import has_meetup_role
 class MeetupRoleRequiredMixin(LoginRequiredMixin):
     required_role: str
     kwargs: dict[str, Any]
-    login_url = "admin:login"
 
     def get_meetup(self) -> Meetup:
         return get_object_or_404(Meetup, slug=self.kwargs["slug"])

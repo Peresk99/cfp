@@ -1,6 +1,7 @@
 # ABOUTME: Defines settings shared by development and production.
 # ABOUTME: Configures Django apps, middleware, templates, and authentication.
 
+from os import environ
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -14,6 +15,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "allauth",
     "allauth.account",
+    "allauth.socialaccount",
     "django_htmx",
     "django_tailwind_cli",
     "core",
@@ -69,7 +71,18 @@ AUTH_PASSWORD_VALIDATORS = [
     )
 ]
 ACCOUNT_LOGIN_METHODS = {"email"}
-ACCOUNT_SIGNUP_FIELDS = ["email*", "username*", "password1*", "password2*"]
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
+LOGIN_URL = "/accounts/login/"
+ACCOUNT_LOGOUT_REDIRECT_URL = "/"
+
+SOCIALACCOUNT_PROVIDERS: dict[str, dict[str, list[dict[str, str]]]] = {}
+for provider in ("github", "google"):
+    client_id = environ.get(f"{provider.upper()}_CLIENT_ID", "")
+    client_secret = environ.get(f"{provider.upper()}_CLIENT_SECRET", "")
+    if client_id and client_secret:
+        INSTALLED_APPS.append(f"allauth.socialaccount.providers.{provider}")
+        SOCIALACCOUNT_PROVIDERS[provider] = {"APPS": [{"client_id": client_id, "secret": client_secret}]}
+
 LOGIN_REDIRECT_URL = "/dashboard/"
 
 LANGUAGE_CODE = "en-us"

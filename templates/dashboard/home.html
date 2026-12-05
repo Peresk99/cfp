@@ -1,0 +1,14 @@
+{% extends "dashboard/base.html" %}
+{% block dashboard_content %}
+<h1 class="text-4xl font-semibold tracking-tight">Organizer dashboard</h1>
+<ul class="mt-6 grid gap-4 sm:grid-cols-2">
+  {% for meetup, role_label in entries %}
+    <li class="rounded-xl border border-stone-200 bg-white p-6">
+      <a class="text-xl font-semibold underline underline-offset-4" href="{% url 'dashboard:meetup' meetup.slug %}">{{ meetup.name }}</a>
+      <p class="mt-2 text-sm text-stone-700">{{ role_label }}{% if not meetup.is_active %} · Inactive meetup{% endif %}</p>
+    </li>
+  {% empty %}
+    <li class="text-stone-700">No meetups are configured yet.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

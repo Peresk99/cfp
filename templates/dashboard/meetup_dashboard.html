@@ -1,0 +1,7 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ meetup.name }} Dashboard · PyTexas CFP{% endblock %}
+{% block dashboard_content %}
+<h1 class="text-4xl font-semibold tracking-tight">{{ meetup.name }}</h1>
+<p class="mt-3 inline-block rounded-full bg-stone-200 px-3 py-1 text-sm font-semibold text-stone-800">{{ role_label }}</p>
+{% if not meetup.is_active %}<p class="mt-4 text-stone-700">This meetup is inactive.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% if form.non_field_errors %}
+  <div role="alert" class="text-red-900">{{ form.non_field_errors }}</div>
+{% endif %}
+{% for field in form %}
+  {% if field.is_hidden %}
+    {{ field }}
+  {% else %}
+    <div class="grid gap-2 [&_input:not([type=checkbox])]:w-full [&_input:not([type=checkbox])]:rounded-lg [&_input:not([type=checkbox])]:border [&_input:not([type=checkbox])]:border-stone-300 [&_input:not([type=checkbox])]:p-2">
+      <label class="font-medium" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<div class="text-sm text-stone-700">{{ field.help_text }}</div>{% endif %}
+      {% if field.errors %}<div role="alert" class="text-sm text-red-900">{{ field.errors }}</div>{% endif %}
+    </div>
+  {% endif %}
+{% endfor %}
+{{ redirect_field }}

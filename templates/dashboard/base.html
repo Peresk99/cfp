@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Organizer Dashboard · PyTexas CFP{% endblock %}
+{% block content %}
+<nav aria-label="Dashboard navigation" class="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-4">
+  <a class="font-semibold underline underline-offset-4" href="{% url 'dashboard:home' %}">Dashboard home</a>
+  <div class="flex flex-wrap items-center gap-4 text-sm">
+    <span>{{ request.user.get_full_name|default:request.user.email|default:request.user.username }}</span>
+    <form method="post" action="{% url 'account_logout' %}">
+      {% csrf_token %}
+      <button class="underline underline-offset-4" type="submit">Sign out</button>
+    </form>
+  </div>
+</nav>
+{% block dashboard_content %}{% endblock %}
+{% endblock %}

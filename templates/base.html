@@ -14,8 +14,9 @@
 <body class="min-h-screen bg-stone-50 text-stone-950 antialiased">
   <a href="#main" class="sr-only focus:not-sr-only">Skip to content</a>
   <header class="border-b border-stone-200 bg-white">
-    <nav aria-label="Main navigation" class="mx-auto max-w-6xl px-6 py-5">
+    <nav aria-label="Main navigation" class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-5">
       <a class="font-semibold tracking-tight" href="{% url 'landing' %}">PyTexas CFP</a>
+      <a class="text-sm underline underline-offset-4" href="{% url 'dashboard:home' %}">Organizer dashboard</a>
     </nav>
   </header>
   <main id="main" class="mx-auto min-h-[70vh] max-w-6xl px-6 py-12 sm:py-16">
