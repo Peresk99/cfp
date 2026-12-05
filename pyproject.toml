@@ -1,0 +1,39 @@
+[project]
+name = "meetup-cfp"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=5.1,<6",
+    "django-allauth>=65",
+    "django-htmx",
+    "django-tailwind-cli",
+    "gunicorn",
+    "psycopg[binary]",
+    "whitenoise",
+]
+
+[dependency-groups]
+dev = ["coverage", "django-stubs", "factory-boy", "mypy", "pytest", "pytest-django", "ruff"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+extend-select = ["I"]
+
+[tool.mypy]
+plugins = ["mypy_django_plugin.main"]
+strict_optional = true
+warn_unused_ignores = true
+
+[tool.django-stubs]
+django_settings_module = "meetup_cfp.settings.dev"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "meetup_cfp.settings.dev"
+pythonpath = ["."]
+
+[[tool.mypy.overrides]]
+module = ["allauth.*"]
+ignore_missing_imports = true
